@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salvá una canción</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0c0a07;--fg:#f4efe6;--muted:#a79f90;--gold:#f5b800;--card:#14110c;--line:#3a3326;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2a2108 0,var(--bg) 55%) fixed;color:var(--fg);font-family:Oswald,"Arial Narrow",Arial,sans-serif;line-height:1.2}
+main{max-width:1200px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin:0;text-align:center;font-weight:500}
+.top{text-align:center;margin-bottom:18px}
+.meta{font-size:.8rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.year{font-family:"Abril Fatface",Georgia,serif;font-weight:400;font-size:clamp(3.2rem,9vw,5.5rem);color:var(--gold);margin:2px 0 0;line-height:1}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;max-width:420px;margin:10px auto 0}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(5,1fr)}}
+.art{position:relative;aspect-ratio:1;border:5px solid #fff;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;overflow:hidden}
+.art span{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:600;text-transform:uppercase;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.play{position:absolute;right:8px;bottom:8px;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:rgba(0,0,0,.65);color:var(--gold);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:1rem;padding-left:3px}
+.play:hover,.play:focus-visible{background:var(--gold);color:#000;outline:none}
+.info{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 8px 12px;text-align:center}
+.card.on .info{border-color:var(--gold)}
+.info h3{margin:0;font-size:1.05rem;font-weight:500;text-transform:uppercase;color:var(--gold);min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.info p{margin:2px 0 10px;font-size:.85rem;text-transform:uppercase;color:var(--fg)}
+.save{font:inherit;font-weight:600;background:var(--gold);color:#000;border:0;border-radius:4px;padding:5px 26px;cursor:pointer;text-transform:uppercase}
+.save:hover,.save:focus-visible{filter:brightness(1.12);outline:none}
+.nav{display:flex;gap:10px;justify-content:center;margin-top:18px}
+button.btn{font:inherit;text-transform:uppercase;padding:9px 18px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.btn.p{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600}
+button.btn:disabled{opacity:.4;cursor:default}
+ol{list-style:none;padding:0;margin:0 auto;max-width:560px}
+li.r{display:flex;gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);text-transform:uppercase}
+li.r .y{font-family:"Abril Fatface",Georgia,serif;color:var(--gold);min-width:3.6rem;font-size:1.2rem}
+li.r b{font-weight:500}
+li.r small{display:block;color:var(--muted)}
+.pw{display:none;max-width:480px;margin:0 auto 16px;aspect-ratio:16/9;border:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#000}
+.pw.on{display:block}
+.pw iframe{width:100%;height:100%;display:block}
+.ctl{display:flex;gap:10px;justify-content:center;align-items:center;margin:0 0 16px;flex-wrap:wrap}
+.np{font-size:.95rem;text-transform:uppercase;color:var(--gold);text-align:center;width:100%;min-height:1.2em}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+button.play{cursor:pointer;font:inherit;z-index:1}
+a.play,button.play{z-index:1}
+.card.now .art{border-color:var(--gold)}
+.card.now .info{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Salvá una canción</h1>
+  <div class="pw" id="pw"><div id="yt"></div></div>
+  <div id="app"></div>
+</main>
+<script>
+const DATA = {
+1960:["Elvis Presley|It’s Now or Never|","Chubby Checker|The Twist|","Roy Orbison|Only the Lonely|","Ray Charles|Georgia on My Mind|","The Everly Brothers|Cathy’s Clown|","Brenda Lee|I’m Sorry|","Sam Cooke|Chain Gang|","Johnny Preston|Running Bear|","Percy Faith|Theme from A Summer Place|","Connie Francis|Everybody’s Somebody’s Fool|"],
+1965:["The Beatles|Help!|","The Rolling Stones|(I Can’t Get No) Satisfaction|","Bob Dylan|Like a Rolling Stone|","The Supremes|Stop! In the Name of Love|","The Righteous Brothers|You’ve Lost That Lovin’ Feelin’|","The Who|My Generation|","James Brown|I Got You (I Feel Good)|","The Byrds|Mr. Tambourine Man|","The Beach Boys|California Girls|","Four Tops|I Can’t Help Myself|"],
+1970:["The Beatles|Let It Be|","Simon & Garfunkel|Bridge over Troubled Water|","Black Sabbath|Paranoid|","Led Zeppelin|Immigrant Song|","Jackson 5|ABC|","The Kinks|Lola|","George Harrison|My Sweet Lord|","Santana|Black Magic Woman|","Neil Young|Southern Man|","Free|All Right Now|"],
+1975:["Queen|Bohemian Rhapsody|","Led Zeppelin|Kashmir|","Pink Floyd|Shine On You Crazy Diamond|","Bruce Springsteen|Born to Run|","Eagles|One of These Nights|","Bob Dylan|Tangled Up in Blue|","Aerosmith|Walk This Way|","Fleetwood Mac|Rhiannon|","Elton John|Someone Saved My Life Tonight|","Earth, Wind & Fire|Shining Star|"],
+1980:["AC/DC|Back in Black|","Queen|Another One Bites the Dust|","Blondie|Call Me|","The Police|Don’t Stand So Close to Me|","Michael Jackson|Rock with You|","Joy Division|Love Will Tear Us Apart|","David Bowie|Ashes to Ashes|","Stevie Wonder|Master Blaster|","Kate Bush|Babooshka|","Pat Benatar|Hit Me with Your Best Shot|"],
+1985:["a-ha|Take On Me|","Dire Straits|Money for Nothing|","Tears for Fears|Everybody Wants to Rule the World|","Madonna|Material Girl|","Prince|Raspberry Beret|","Whitney Houston|Saving All My Love for You|","Simple Minds|Don’t You (Forget About Me)|","Tina Turner|We Don’t Need Another Hero|","Bryan Adams|Summer of ’69|","Run-D.M.C.|King of Rock|"],
+1990:["Sinéad O’Connor|Nothing Compares 2 U|","Madonna|Vogue|","Depeche Mode|Enjoy the Silence|","Vanilla Ice|Ice Ice Baby|","MC Hammer|U Can’t Touch This|","Roxette|It Must Have Been Love|","The Stone Roses|Fools Gold|","Jane’s Addiction|Been Caught Stealing|","Deee-Lite|Groove Is in the Heart|","Mariah Carey|Vision of Love|"],
+1995:["Oasis|Wonderwall|","Radiohead|Fake Plastic Trees|","Blur|Country House|","Pulp|Common People|","Alanis Morissette|You Oughta Know|","Coolio|Gangsta’s Paradise|","TLC|Waterfalls|","Foo Fighters|This Is a Call|","Björk|Army of Me|","Seal|Kiss from a Rose|"],
+2000:["Radiohead|Everything in Its Right Place|","Eminem|The Real Slim Shady|","OutKast|Ms. Jackson|","Coldplay|Yellow|","Linkin Park|In the End|","Daft Punk|One More Time|","Britney Spears|Oops!... I Did It Again|","Madonna|Music|","U2|Beautiful Day|","Kylie Minogue|Spinning Around|"],
+2005:["Kanye West|Gold Digger|","Gorillaz|Feel Good Inc.|","Green Day|Boulevard of Broken Dreams|","Mariah Carey|We Belong Together|","Kelly Clarkson|Since U Been Gone|","Coldplay|Fix You|","Arcade Fire|Wake Up|","Rihanna|Pon de Replay|","Foo Fighters|Best of You|","Gwen Stefani|Hollaback Girl|"],
+2010:["Eminem|Love the Way You Lie|","Katy Perry|California Gurls|","Kanye West|Power|","CeeLo Green|Forget You|","Robyn|Dancing on My Own|","B.o.B|Nothin’ on You|","Bruno Mars|Just the Way You Are|","Rihanna|Only Girl (In the World)|","Mumford & Sons|Little Lion Man|","Florence + The Machine|Dog Days Are Over|"],
+2015:["The Weeknd|Can’t Feel My Face|","Adele|Hello|","Kendrick Lamar|Alright|","Justin Bieber|What Do You Mean?|","Major Lazer|Lean On|","Drake|Hotline Bling|","Tame Impala|Let It Happen|","Fetty Wap|Trap Queen|","Taylor Swift|Bad Blood|","Mark Ronson|Uptown Funk|"],
+2020:["The Weeknd|Blinding Lights|","Dua Lipa|Don’t Start Now|","Harry Styles|Watermelon Sugar|","Billie Eilish|Therefore I Am|","Megan Thee Stallion|Savage|","Cardi B|WAP|","BTS|Dynamite|","Roddy Ricch|The Box|","Doja Cat|Say So|","Taylor Swift|Cardigan|"]
+};
+const vid=s=>{const m=(s||"").match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(s||"")?s:"")};
+const years=Object.keys(DATA).map(Number).sort((a,b)=>a-b);
+let i=0,picks={},player=null,ready=false,started=false,cur=-1,cards=[];
+const app=document.getElementById("app"),pw=document.getElementById("pw");
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+const hue=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))%360;return x};
+const yt=(a,t)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(a+" "+t);
+
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player("yt",{width:"100%",height:"100%",playerVars:{playsinline:1,rel:0},events:{
+    onReady:()=>{ready=true;if(started)playIdx(0)},
+    onStateChange:e=>{if(e.data===0)playIdx(cur+1)},
+    onError:()=>playIdx(cur+1)}});
+}
+function say(m){const n=document.getElementById("np");if(n)n.textContent=m}
+function setNow(){
+  cards.forEach((c,k)=>c.classList.toggle("now",k===cur));
+  if(!started)return;
+  if(!ready)return say("Cargando reproductor…");
+  if(cur>=0){const [a,t]=DATA[years[i]][cur].split("|");say("♪ "+t+" — "+a)}
+}
+function playIdx(n){
+  if(!started||!ready||i>=years.length)return;
+  const y=years[i],from=n;
+  while(n<10&&!vid(DATA[y][n].split("|")[2]))n++;
+  if(n>=10){cur=-1;player.stopVideo();setNow();return say(from===0?"Este año no tiene IDs de YouTube cargados":"Fin de la lista: elegí tu canción")}
+  cur=n;player.loadVideoById(vid(DATA[y][n].split("|")[2]));setNow();
+}
+function go(){render();cur=-1;if(started)playIdx(0);window.scrollTo(0,0)}
+
+function render(){
+  app.innerHTML="";cards=[];
+  if(i>=years.length)return results();
+  const y=years[i];
+  const top=el("div","top");
+  const bar=el("div","bar"),f=el("i");f.style.width=(i/years.length*100)+"%";bar.append(f);
+  top.append(el("div","meta",`Ronda ${i+1} de ${years.length}`),el("h2","year",y),bar);
+  const ctl=el("div","ctl");
+  if(!started){
+    const b=el("button","btn p","▶ Empezar a escuchar");
+    b.onclick=()=>{started=true;pw.classList.add("on");render();if(ready)playIdx(0)};
+    ctl.append(b);
+  }else{
+    const b=el("button","btn","⏭ Siguiente canción");b.onclick=()=>playIdx(cur+1);ctl.append(b);
+  }
+  ctl.append(el("div","np"));ctl.lastChild.id="np";
+  const grid=el("div","grid");
+  DATA[y].forEach((s,k)=>{
+    const [a,t,raw]=s.split("|"),id=vid(raw),hu=hue(s),on=picks[y]===s;
+    const card=el("div","card"+(on?" on":""));
+    const art=el("div","art");
+    art.style.background=`linear-gradient(135deg,hsl(${hu} 60% 38%),hsl(${(hu+50)%360} 70% 14%))`;
+    if(id){const im=el("img");im.src=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;im.alt="";im.loading="lazy";art.append(im)}
+    else art.append(el("span",null,a));
+    let p;
+    if(id){p=el("button","play","▶");p.type="button";p.title="Reproducir";p.onclick=()=>{if(!started){started=true;pw.classList.add("on");render();}if(ready)playIdx(k)}}
+    else{p=el("a","play","▶");p.href=yt(a,t);p.target="_blank";p.rel="noopener";p.title="Buscar en YouTube"}
+    art.append(p);
+    const info=el("div","info");
+    const b=el("button","save",on?"Salvada":"Save");b.type="button";
+    b.onclick=()=>{picks[y]=s;render();setTimeout(()=>{i++;go()},350)};
+    info.append(el("h3",null,t),el("p",null,a),b);
+    card.append(art,info);grid.append(card);cards.push(card);
+  });
+  const nav=el("div","nav");
+  const back=el("button","btn","← Atrás");back.disabled=i===0;back.onclick=()=>{i--;go()};
+  nav.append(back);
+  app.append(top,ctl,grid,nav);setNow();
+}
+function results(){
+  if(player&&ready)player.stopVideo();
+  pw.classList.remove("on");
+  const top=el("div","top");
+  top.append(el("h2","year","Tu playlist"),el("div","meta",`Salvaste ${years.length} canciones`));
+  const ol=el("ol");
+  years.forEach(y=>{
+    const [a,t]=picks[y].split("|");
+    const li=el("li","r");li.append(el("span","y",y));
+    const d=el("div");d.append(el("b",null,t),el("small",null,a));li.append(d);ol.append(li);
+  });
+  const nav=el("div","nav");
+  const again=el("button","btn p","Volver a jugar");again.onclick=()=>{i=0;picks={};started=false;render()};
+  const back=el("button","btn","← Atrás");back.onclick=()=>{i=years.length-1;if(started)pw.classList.add("on");go()};
+  nav.append(again,back);app.append(top,ol,nav);
+}
+render();
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+</body>
+</html>
